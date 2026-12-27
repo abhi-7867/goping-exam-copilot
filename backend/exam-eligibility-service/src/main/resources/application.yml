@@ -1,0 +1,55 @@
+server:
+  port: ${EXAM_SERVICE_PORT:8083}
+
+spring:
+  application:
+    name: exam-eligibility-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:goping}?currentSchema=exam_schema
+    username: ${POSTGRES_USER:goping}
+    password: ${POSTGRES_PASSWORD:goping_local_dev_pw}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: exam_schema
+  flyway:
+    enabled: true
+    schemas: exam_schema
+    default-schema: exam_schema
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: exam-eligibility-service
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: manual_immediate
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+eligibility:
+  cache-ttl-hours: ${ELIG_CACHE_TTL_HOURS:3}
+  fanout-batch-size: ${FANOUT_BATCH_SIZE:500}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
